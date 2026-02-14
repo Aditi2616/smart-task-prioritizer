@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Task Prioritizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Smart Task Prioritizer</h1>
+
+    <div class="form">
+      <input id="taskName" placeholder="Task Name">
+
+      <input id="deadline" type="date">
+
+      <select id="priority">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+
+      <input id="effort" type="number" placeholder="Effort (minutes)">
+
+      <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Deadline</th>
+          <th>Priority</th>
+          <th>Effort</th>
+          <th>Focus</th>
+        </tr>
+      </thead>
+
+      <tbody id="taskTable"></tbody>
+    </table>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
