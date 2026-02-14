@@ -1,55 +1,70 @@
-let tasks = [];
+console.log("NEW VERSION LOADED"); // <-- check ke liye
 
-function calculateScore(task) {
-  const weight = {Low:1, Medium:2, High:3};
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-  let daysLeft =
-    (new Date(task.deadline) - new Date()) / (1000*60*60*24);
-
-  let urgency = daysLeft <= 2 ? 3 :
-                daysLeft <= 5 ? 2 : 1;
-
-  return (weight[task.priority] * 2) + urgency - (task.effort / 60);
+function saveTasks() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-function getLabel(score){
-  if(score >= 6) return "🔥 Focus Now";
-  if(score >= 4) return "⚡ Do Soon";
-  return "🕓 Can Wait";
-}
+function addTask() {
+  const name = document.getElementById("taskName").value;
+  const deadline = document.getElementById("deadline").value;
+  const priority = document.getElementById("priority").value;
+  const effort = document.getElementById("effort").value;
 
-function addTask(){
-  let task = {
-    name: document.getElementById("taskName").value,
-    deadline: document.getElementById("deadline").value,
-    priority: document.getElementById("priority").value,
-    effort: document.getElementById("effort").value
-  };
+  if (!name) return alert("Enter task name");
 
-  tasks.push(task);
+  tasks.push({
+    id: Date.now(),
+    name,
+    deadline,
+    priority,
+    effort,
+    completed: false
+  });
 
-  tasks.sort((a,b)=>calculateScore(b)-calculateScore(a));
-
+  saveTasks();
   renderTasks();
 }
 
-function renderTasks(){
-  let table = document.getElementById("taskTable");
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  renderTasks();
+}
+
+function toggleComplete(id) {
+  tasks = tasks.map(t =>
+    t.id === id ? { ...t, completed: !t.completed } : t
+  );
+  saveTasks();
+  renderTasks();
+}
+
+function renderTasks() {
+  const table = document.getElementById("taskTable");
   table.innerHTML = "";
 
-  tasks.forEach(t=>{
-    let score = calculateScore(t);
+  tasks.forEach(task => {
+    const row = document.createElement("tr");
 
-    let row = `
-      <tr>
-        <td>${t.name}</td>
-        <td>${t.deadline}</td>
-        <td>${t.priority}</td>
-        <td>${t.effort} min</td>
-        <td>${getLabel(score)}</td>
-      </tr>
+    row.innerHTML = `
+      <td style="${task.completed ? 'text-decoration:line-through' : ''}">
+        ${task.name}
+      </td>
+      <td>${task.deadline || "-"}</td>
+      <td>${task.priority}</td>
+      <td>${task.effort || "-"} min</td>
+      <td>
+        <button onclick="toggleComplete(${task.id})">✔</button>
+        <button onclick="deleteTask(${task.id})">❌</button>
+      </td>
     `;
 
-    table.innerHTML += row;
+    table.appendChild(row);
   });
 }
+
+renderTasks();
+
+
